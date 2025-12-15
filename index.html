@@ -260,6 +260,64 @@
   </div>
 </div>
 
+<!-- Edit User Modal -->
+<div id="editUserModal" class="modal">
+  <div class="modal-content modal-large">
+    <div class="modal-header modal-header-info">
+      <i class="fas fa-user-edit"></i>
+      <h3>Chỉnh sửa thông tin</h3>
+      <button class="close-btn" onclick="closeEditUserModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="user-detail-container">
+        <div class="user-detail-avatar">
+          <img id="editAvatar" src="" alt="Avatar">
+          <div id="editNoAvatar" class="detail-no-avatar">?</div>
+          <div class="file-input-wrapper" style="margin-top: 15px;">
+            <input type="file" id="editImage" accept="image/*">
+            <div class="file-input-label">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <span id="editFileName">Chọn ảnh mới (không bắt buộc)</span>
+            </div>
+          </div>
+        </div>
+        <div class="user-detail-info">
+          <div class="detail-row">
+            <label><i class="fas fa-id-card"></i> Mã thẻ:</label>
+            <span id="editCardId" style="background:#f0f0f0;"></span>
+          </div>
+          <div class="detail-row">
+            <label><i class="fas fa-user"></i> Họ và tên:</label>
+            <input id="editName" type="text" class="edit-input">
+          </div>
+          <div class="detail-row">
+            <label><i class="fas fa-star"></i> Cấp bậc:</label>
+            <input id="editRank" type="text" class="edit-input">
+          </div>
+          <div class="detail-row">
+            <label><i class="fas fa-briefcase"></i> Chức vụ:</label>
+            <input id="editPosition" type="text" class="edit-input">
+          </div>
+          <div class="detail-row">
+            <label><i class="fas fa-building"></i> Đơn vị:</label>
+            <input id="editUnit" type="text" class="edit-input">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEditUserModal()">
+        <i class="fas fa-times"></i> Hủy
+      </button>
+      <button class="btn-save" onclick="saveEditUser()">
+        <i class="fas fa-save"></i> Lưu thay đổi
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Delete Confirmation Modal -->
 <div id="deleteModal" class="modal">
   <div class="modal-content">

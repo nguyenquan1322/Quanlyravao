@@ -113,6 +113,111 @@ async function cancelRegister() {
   setTimeout(hideStatus, 3000);
 }
 
+/* ===== EDIT USER INFO ===== */
+let editingUserId = null;
+let editImageBase64 = null;
+
+// Handle image change in edit modal
+document.getElementById('editImage').addEventListener('change', async function (e) {
+  const file = e.target.files[0];
+  const fileName = document.getElementById('editFileName');
+  const avatarImg = document.getElementById('editAvatar');
+  const noAvatar = document.getElementById('editNoAvatar');
+
+  if (file) {
+    fileName.textContent = file.name;
+    editImageBase64 = await readImage(file);
+    avatarImg.src = editImageBase64;
+    avatarImg.style.display = 'block';
+    noAvatar.classList.remove('show');
+  } else {
+    fileName.textContent = 'Chọn ảnh mới (không bắt buộc)';
+    editImageBase64 = null;
+  }
+});
+
+async function openEditUserModal(uid) {
+  const userSnapshot = await database.ref('/users/' + uid).once('value');
+  const user = userSnapshot.val();
+
+  if (!user) {
+    showToast('Không tìm thấy thông tin người dùng!', 'error');
+    return;
+  }
+
+  editingUserId = uid;
+  editImageBase64 = null;
+
+  document.getElementById('editCardId').textContent = user.card_id || uid;
+  document.getElementById('editName').value = user.name || '';
+  document.getElementById('editRank').value = user.rank || '';
+  document.getElementById('editPosition').value = user.position || '';
+  document.getElementById('editUnit').value = user.unit || '';
+  document.getElementById('editFileName').textContent = 'Chọn ảnh mới (không bắt buộc)';
+  document.getElementById('editImage').value = '';
+
+  const avatarImg = document.getElementById('editAvatar');
+  const noAvatar = document.getElementById('editNoAvatar');
+
+  if (user.image) {
+    avatarImg.src = user.image;
+    avatarImg.style.display = 'block';
+    noAvatar.classList.remove('show');
+  } else {
+    avatarImg.style.display = 'none';
+    noAvatar.classList.add('show');
+    noAvatar.textContent = user.name ? user.name.charAt(0).toUpperCase() : '?';
+  }
+
+  document.getElementById('editUserModal').classList.add('show');
+}
+
+function closeEditUserModal() {
+  editingUserId = null;
+  editImageBase64 = null;
+  document.getElementById('editUserModal').classList.remove('show');
+}
+
+async function saveEditUser() {
+  if (!editingUserId) return;
+
+  const name = document.getElementById('editName').value.trim();
+  const rank = document.getElementById('editRank').value.trim();
+  const position = document.getElementById('editPosition').value.trim();
+  const unit = document.getElementById('editUnit').value.trim();
+
+  if (!name || !rank || !position || !unit) {
+    showToast('Vui lòng điền đầy đủ thông tin!', 'error');
+    return;
+  }
+
+  try {
+    const userRef = database.ref('/users/' + editingUserId);
+    const snapshot = await userRef.once('value');
+    const current = snapshot.val() || {};
+
+    const updated = {
+      ...current,
+      name,
+      rank,
+      position,
+      unit
+    };
+
+    if (editImageBase64) {
+      updated.image = editImageBase64;
+    }
+
+    await userRef.set(updated);
+
+    showToast('Đã cập nhật thông tin người dùng!', 'success');
+    closeEditUserModal();
+  } catch (e) {
+    console.error('Lỗi khi cập nhật người dùng:', e);
+    showToast('Có lỗi xảy ra khi lưu thay đổi!', 'error');
+  }
+}
+
 /* ===== START REGISTER ===== */
 async function startRegister() {
   if (isRegistering) {
@@ -302,11 +407,6 @@ function renderUsers(users) {
     
     const shortCardId = u.card_id ? u.card_id.substring(0, 8).toUpperCase() : 'N/A';
     
-    // Escape quotes for onclick
-    const safeName = (u.name || 'N/A').replace(/'/g, "\\'");
-    const safeRank = (u.rank || 'N/A').replace(/'/g, "\\'");
-    const safeUnit = (u.unit || 'N/A').replace(/'/g, "\\'");
-    
     html += `
       <tr>
         <td>${avatar}</td>
@@ -316,9 +416,14 @@ function renderUsers(users) {
         <td>${u.unit || 'N/A'}</td>
         <td><span class="card-id">${shortCardId}</span></td>
         <td>
-          <button class="btn-delete-user" onclick="openDeleteModal('${u.uid}', '${safeName}', '${safeRank}', '${safeUnit}')">
-            <i class="fas fa-trash"></i> Xóa
-          </button>
+          <div class="action-buttons">
+            <button class="btn-edit-user" onclick="openEditUserModal('${u.uid}')">
+              <i class="fas fa-pen"></i> Sửa
+            </button>
+            <button class="btn-delete-user" onclick="openDeleteModal('${u.uid}', '${(u.name || 'N/A').replace(/'/g, "\\'")}', '${(u.rank || 'N/A').replace(/'/g, "\\'")}', '${(u.unit || 'N/A').replace(/'/g, "\\'")}')">
+              <i class="fas fa-trash"></i> Xóa
+            </button>
+          </div>
         </td>
       </tr>
     `;
@@ -331,6 +436,7 @@ function renderUsers(users) {
 // Listen to users in realtime
 database.ref('/users').on('value', (snapshot) => {
   renderUsers(snapshot.val());
+  allUsers = snapshot.val() || {};
 });
 
 /* ===== TAB SWITCHING ===== */
@@ -794,6 +900,7 @@ function closeUserDetailModal() {
 document.addEventListener('click', function(e) {
   const userDetailModal = document.getElementById('userDetailModal');
   const logHistoryModal = document.getElementById('logHistoryModal');
+  const editUserModal = document.getElementById('editUserModal');
   
   if (e.target === userDetailModal) {
     closeUserDetailModal();
@@ -802,12 +909,17 @@ document.addEventListener('click', function(e) {
   if (e.target === logHistoryModal) {
     closeLogHistoryModal();
   }
+
+  if (e.target === editUserModal) {
+    closeEditUserModal();
+  }
 });
 
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') {
     closeUserDetailModal();
     closeLogHistoryModal();
+    closeEditUserModal();
   }
 });
 

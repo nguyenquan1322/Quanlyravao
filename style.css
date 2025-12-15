@@ -845,6 +845,32 @@ td {
   transform: translateY(0);
 }
 
+/* Edit Button */
+.btn-edit-user {
+  background: linear-gradient(135deg, #2196f3 0%, #3f51b5 100%);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.btn-edit-user:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.5);
+}
+
+.btn-edit-user:active {
+  transform: translateY(0);
+}
+
 /* Modal */
 .modal {
   display: none;
@@ -976,6 +1002,23 @@ td {
   padding: 10px 15px;
   border-radius: 8px;
   border-left: 3px solid #667eea;
+}
+
+/* Inputs trong modal chỉnh sửa */
+.edit-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s;
+  background: #ffffff;
+}
+
+.edit-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
 }
 
 @media (max-width: 768px) {
@@ -1146,6 +1189,26 @@ td small {
 .btn-delete:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(244, 67, 54, 0.5);
+}
+
+/* Save button (Lưu thay đổi trong modal chỉnh sửa) */
+.btn-save {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+  border-radius: 999px;
+  padding-inline: 28px;
+}
+
+.btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(102, 126, 234, 0.55);
+}
+
+.btn-save:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px rgba(76, 81, 191, 0.5);
 }
 
 @keyframes fadeIn {
